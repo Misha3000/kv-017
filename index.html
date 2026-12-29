@@ -104,7 +104,7 @@ function code(){
   }
 }
 function eye(){
-  fx('static')
+  if(ctx)fx('static')
   show(`<p>обратная сторона утра</p><p>сколько глаз у обычного человека?</p>
     <p>свои не закрывай.</p><button onclick="code()">вернуться и вписать число</button>`)
 }
