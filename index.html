@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nosnippet">
+<title>кв. 017 — домашняя страничка</title>
+<style>
+body{background:#080808;color:#bbb;font:19px 'Times New Roman',serif;text-align:center;margin:0}
+main{max-width:560px;margin:6vh auto;padding:10px}
+button,input{font:inherit;padding:8px;margin:4px;min-height:44px}
+button,summary,a{cursor:pointer;touch-action:manipulation}
+button{background:#ccc;color:#111;user-select:none}
+#audio{background:none;color:inherit;border:0;text-decoration:underline;font-size:16px}
+small{color:#939393}a{color:inherit}
+.door{background:#181715;color:#aaa;border:3px ridge #464644;width:min(17vw,69px);height:145px;position:relative}
+.door:after{content:'•';position:absolute;right:4px;top:52%;color:#957a46}
+.done{opacity:.55}
+.light{background:#e8e7df;color:#151515}
+.egg{width:95px;height:130px;border-radius:52% 52% 48% 48% / 65% 65% 35% 35%;background:radial-gradient(ellipse at 32% 28%,#fffdf2,#e1d8b8 65%,#827a60);border:0;box-shadow:0 12px 18px #0005}
+.egg:active{transform:rotate(7deg)}
+.photo{background:#161616;padding:0;border:4px ridge #888;color:#ccc}
+.photo img{display:block;width:min(68vw,260px);height:192px;object-fit:cover;filter:grayscale(.85) contrast(1.7) brightness(.66)}
+.photo:active img{filter:invert(1)}
+#strip button{padding:0}
+#strip img{width:min(23vw,115px);height:85px;object-fit:cover;vertical-align:middle;filter:sepia(.7)}
+#strip button:disabled{opacity:.28}
+#err{color:#dd966e}
+.light #err{color:#882415}
+#p{width:75px}
+.qr{width:222px;image-rendering:pixelated}
+.coupon{background:#141414;color:#e1bd7c;border:5px double;padding:26px 8px}
+.coupon h1{font-size:clamp(29px,8vw,52px);margin:10px 0}
+.coupon svg{width:140px}.coupon small{color:inherit;letter-spacing:2px}
+@media print{body,main{margin:0}body>*:not(main),main>*:not(.coupon){display:none}.coupon{background:white;color:black}}
+</style>
+<button id="audio">звук: да</button>
+<main id="m"></main>
+<script src="noise.js"></script>
+<script>
+const m=document.querySelector('#m')
+const $=s=>m.querySelector(s)
+function show(html,light=false){
+  document.body.className=light?'light':''
+  m.innerHTML=html
+  scrollTo(0,0)
+}
+function wrong(text){fx('bad');$('#err').textContent=text}
+const rooms={
+  1:['coffee','чашка','06:40','вчера здесь остыл чай. сегодня это кофе.','вылить обратно в стену'],
+  2:['camera','фотограф','06:17','это фотография того, кто фотографировал дверь.','сфотографировать его в ответ'],
+  4:['chelsea','кошка','06:03','жильцов: 0. прописана с четверга.','выписать кошку']
+}
+const seen=new Set()
+function doors(note='ты уже здесь'){
+  show(`<small>000000000000000</small><p>${note}</p>
+    ${[1,2,3,4].map(i=>`<button class="door ${seen.has(i)?'done':''}" onclick="door(${i})" aria-label="Дверь ${i}">${seen.has(i)?'×':i}</button>`).join('')}
+    <p>для третьей двери нужны чужие утра</p><small>собрано: ${seen.size} из 3</small>`)
+}
+function door(i){
+  fx('door')
+  if(i===3) return seen.size===3?album():doors('закрыто. загляни в остальные квартиры.')
+  const [file,name,time,line,action]=rooms[i]
+  show(`<p>${line}</p><button class="photo" onclick="take(${i})"><img src="${file}.png" alt="${name}">${time}</button>
+    <p><button onclick="take(${i})">${action}</button></p><small>негатив № ${i}</small>`)
+}
+function take(i){
+  fx('static');seen.add(i)
+  doors(seen.size===3?'за третьей дверью что-то закипело.':'утро изъято.')
+}
+function album(){
+  show(`<p>верни утро в правильном порядке.</p><p><small>сначала самое раннее</small></p>
+    <div id="strip">${Object.entries(rooms).map(([i,[file,name,time]])=>`<button onclick="sortPhoto(this,${i})"><img src="${file}.png" alt="${name}"><br>${time}</button>`).join('')}</div>
+    <p id="err" role="status"></p>`)
+}
+function sortPhoto(btn,i){
+  const step=m.querySelectorAll(':disabled').length
+  if([4,2,1][step]!==i)return wrong('часы идут в другую сторону. попробуй раньше.')
+  btn.disabled=true;fx('tap')
+  $('#err').textContent=['кошка увидела его.','он увидел чашку.','чашка увидела тебя.'][step]
+  if(step===2){fx('static');setTimeout(egg,1700)}
+}
+let taps=0
+function egg(){
+  show('<p>он знает</p><button class="egg" onclick="tap()" aria-label="Яйцо"></button><p id="e">потрогай его 17 раз</p>',true)
+}
+function tap(){
+  if(taps>=17)return
+  fx('tap',++taps)
+  $('#e').textContent=taps===17?'достаточно.':17-taps
+  if(taps===17){$('.egg').disabled=true;setTimeout(code,750)}
+}
+function code(){
+  fx('ring')
+  show(`<p>он передал тебе это</p>
+    <a href="#eye"><img class="qr" src="017.png" alt="записка"><br>открыть без камеры</a>
+    <form><p><label for="p">введи то, что он сказал</label></p>
+    <input id="p" inputmode="numeric" autocomplete="off"><button>→</button></form>
+    <p role="status" id="err"></p>`,true)
+  $('a').onclick=e=>{e.preventDefault();eye()}
+  $('form').onsubmit=e=>{
+    e.preventDefault()
+    if($('#p').value.trim()!=='2')return wrong('он не говорил этого. прочти записку.')
+    phone()
+  }
+}
+function eye(){
+  fx('static')
+  show(`<p>обратная сторона утра</p><p>сколько глаз у обычного человека?</p>
+    <p>свои не закрывай.</p><button onclick="code()">вернуться и вписать число</button>`)
+}
+function phone(){
+  fx('ring')
+  show('<p>в квартире 017 зазвонила ложка.</p><p style="font-size:72px">🥄</p><button onclick="answer()">снять ложку</button>')
+}
+function answer(){
+  fx('static')
+  show(`<p>— это я. ты дома?</p><p>— не отвечай. стучи как я.</p>
+    <h2 id="line">...</h2><span id="knock"></span>
+    <p id="err" role="status"></p><button id="again" disabled>повторить</button>`)
+  let step=0
+  const order=['лево','право','право','лево']
+  function play(){
+    step=0
+    $('#again').disabled=true
+    $('#err').textContent='смотри на надписи'
+    $('#knock').innerHTML='<button disabled>стучать</button>'
+    order.forEach((word,i)=>setTimeout(()=>{
+      fx('tap',i*3)
+      $('#line').textContent=(i+1)+'. '+word
+    },800+i*1100))
+    setTimeout(()=>{
+      $('#line').textContent='теперь ты'
+      $('#again').disabled=false
+      $('#err').textContent=''
+      $('#knock').innerHTML='<button>лево</button><button>право</button>'
+      $('#knock').onclick=e=>{
+        if(e.target.tagName!=='BUTTON')return
+        if(e.target.textContent!==order[step]){
+          wrong('сначала. лево, право, право, лево.')
+          step=0;$('#line').textContent='теперь ты';return
+        }
+        fx('tap',step*3)
+        $('#line').textContent='тук '.repeat(++step)
+        if(step===4)holes()
+      }
+    },5300)
+  }
+  $('#again').onclick=play
+  play()
+}
+function holes(){
+  fx('door')
+  show(`<p>ложка положила тебя.</p><p style="font-size:54px">○　○</p>
+    <p>подтверди количество отверстий</p>
+    ${[1,2,3].map(i=>`<button style="width:54px" onclick="pick(${i})">${i}</button>`).join('')}
+    <p id="err" role="status"></p>`)
+}
+function pick(i){
+  if(i!==2)return wrong('яйцо недовольно.')
+  let t=7
+  show('<p>печать документа</p><h1 id="timer">7</h1><p>не выключай яйцо</p>')
+  fx('print')
+  const id=setInterval(()=>{
+    if(--t===0){clearInterval(id);final()}
+    else {$('#timer').textContent=t;fx('print')}
+  },1000)
+}
+function final(){
+  fx('tap')
+  show(`<div class="coupon"><small>ПОДАРОЧНЫЙ КУПОН</small>
+    <p><svg viewBox="0 0 140 30">${[35,105].map(x=>`<rect x="${x-20}" y="13" width="40" height="4" rx="2" fill="#b9bec5"/><circle cx="${x-20}" cy="15" r="7" fill="#e1e4e9"/><circle cx="${x+20}" cy="15" r="7" fill="#e1e4e9"/>`).join('')}</svg></p>
+    НА ПРОКОЛ<h1>СОСКОВ</h1><hr>
+    <p>Двойное удовольствие. Двойной прокол.</p>
+    <small>№ 0002<br>СРОК ДЕЙСТВИЯ НЕ ОГРАНИЧЕН</small></div>
+    <p>яйцо выполнило свою задачу.</p><button onclick="window.print()">распечатать документ</button>`)
+}
+if(location.hash==='#eye')eye();else doors()
+</script>
+</html>
